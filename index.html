@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Surat Ulang Tahun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Open+Sans&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #fceff9, #fbd6d2);
+      font-family: 'Open Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      color: #6e425c;
+    }
+
+    .for-you {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #ff6f91;
+      text-shadow: 0 0 8px #ffb6c1, 0 0 15px #ffb6c1;
+      animation: glow 2.5s ease-in-out infinite alternate;
+      user-select: none;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes glow {
+      0% { text-shadow: 0 0 8px #ffb6c1; color: #ff6f91; }
+      100% { text-shadow: 0 0 20px #ff6f91; color: #ff8fab; }
+    }
+
+    .cloud {
+      position: absolute;
+      background: #ffe1ea;
+      border-radius: 50% / 40%;
+      opacity: 0.5;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+      animation: cloud-move linear infinite;
+      box-shadow: inset 0 0 20px #ffc4d6;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ffb3c6;
+      border-radius: 50%;
+      box-shadow: 0 0 10px 3px #ffb3c6, 0 0 15px 5px #ff7fa4;
+      opacity: 0.7;
+      animation: sparkle-pulse 2s ease-in-out infinite;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 18px;
+      background: #ff6f91;
+      transform: rotate(-45deg);
+      animation: heart-float 4s ease-in-out infinite;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 5px #e75480);
+    }
+
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 18px;
+      background: #ff6f91;
+      border-radius: 50%;
+    }
+
+    .heart::before { top: -10px; left: 0; }
+    .heart::after { top: 0; left: 10px; }
+
+    .falling-star {
+      position: absolute;
+      width: 3px;
+      height: 70px;
+      background: linear-gradient(45deg, #fbc4cb, rgba(255,192,203,0));
+      border-radius: 50%;
+      filter: drop-shadow(0 0 6px #fbc4cb);
+      opacity: 0.8;
+      animation: falling-star-move 3s linear infinite;
+    }
+
+    .envelope {
+      width: 320px;
+      height: 220px;
+      background: #ffe8ef;
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(255, 192, 203, 0.5);
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+      animation: float 5s ease-in-out infinite;
+      outline: none;
+      z-index: 5;
+      color: #6e425c;
+    }
+
+    .flap {
+      width: 100%;
+      height: 110px;
+      background: linear-gradient(to right, #ffb6c1, #ffc1cc);
+      position: absolute;
+      top: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 1s ease-in-out;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: 0 3px 8px rgba(255, 192, 203, 0.8);
+    }
+
+    .letter {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: #fff0f5;
+      border-radius: 14px;
+      padding: 18px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 1s ease-in-out;
+      box-shadow: inset 0 0 10px rgba(255,182,193,0.6);
+      font-family: 'Playfair Display', serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .envelope.open .flap { transform: rotateX(-180deg); }
+    .envelope.open .letter { opacity: 1; transform: translateY(0); }
+
+    .letter h1 {
+      font-size: 24px;
+      margin: 0 0 10px;
+      color: #ff6f91;
+      text-align: center;
+      text-shadow: 0 0 6px #ff8fab;
+    }
+
+    .letter h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: #ff7fa4;
+      font-style: italic;
+      font-weight: 600;
+      text-shadow: 0 0 6px #ffb6c1;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .letter h2 span {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .letter p {
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: center;
+      white-space: pre-line;
+      color: #7d4c61;
+    }
+
+    .signature {
+      margin-top: 15px;
+      text-align: right;
+      font-style: italic;
+      font-size: 13px;
+      color: #a2788b;
+    }
+
+    .date {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #a2788b;
+    }
+
+    .secret-btn, .close-btn {
+      margin: 12px auto 0;
+      padding: 6px 12px;
+      background-color: #ff7fa4;
+      color: #fff0f5;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.3s;
+      display: block;
+      width: fit-content;
+    }
+
+    .secret-btn:hover, .close-btn:hover {
+      background-color: #e75480;
+    }
+
+    #secret-message {
+      margin-top: 12px;
+      padding: 8px;
+      background-color: #f8dce2;
+      border-left: 4px solid #ff7fa4;
+      font-size: 13px;
+      display: none;
+      color: #7d4c61;
+      text-align: center;
+    }
+
+    audio { display: none; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @media (max-width: 400px) { .envelope { width: 90%; height: 220px; } }
+  </style>
+</head>
+<body>
+  <div class="for-you">For you</div>
+
+  <div class="cloud" style="width: 120px; height: 60px; top: 50px; left: -150px;"></div>
+  <div class="cloud" style="width: 100px; height: 50px; top: 150px; left: -200px;"></div>
+  <div class="cloud" style="width: 140px; height: 70px; top: 100px; left: -250px;"></div>
+
+  <div class="sparkle" style="top: 30px; left: 60px;"></div>
+  <div class="sparkle" style="top: 90px; left: 280px;"></div>
+  <div class="sparkle" style="top: 170px; left: 140px;"></div>
+  <div class="sparkle" style="top: 200px; left: 320px;"></div>
+
+  <div class="heart" style="bottom: 20px; left: 50px;"></div>
+  <div class="heart" style="bottom: 10px; left: 150px;"></div>
+  <div class="heart" style="bottom: 25px; left: 230px;"></div>
+
+  <div class="falling-star" style="top: 0; left: 100px;"></div>
+  <div class="falling-star" style="top: -50px; left: 200px;"></div>
+  <div class="falling-star" style="top: -30px; left: 280px;"></div>
+
+  <div class="envelope" onclick="toggleEnvelope(this)" tabindex="0">
+    <div class="flap"></div>
+    <div class="letter">
+      <h2>✨ Kepada  :<span>Usyy 🤍</span></h2>
+      <h1>Happy birthday</h1>
+      <p>
+        cieee adaa yang ulang tahun nihh widihh udh 17 tahun udh gedee udh bisa bikin ktp wkwkw selamatt yaa usyy semoga panjang umur trus semoga sehat sehat selaluu bahagia selalu trus apalagi yaa ohh iyaa semoga semua yang kamuu pengen bisa kmu dapetin atau capai udh itu aja aku gatau mau ngomong apalagi intinya semua yang baik baik ke kamu semua dehh happy birthday yaa mantan tercintaa😁🥳 love you🤍
+      </p>
+      <button class="secret-btn" onclick="showSecret(event)" aria-expanded="false">Secret Message</button>
+      <div id="secret-message">kapann kapan ayoo main aku traktir🗿</div>
+      <div class="signature">– From,Fakhri</div>
+      <div class="date">Kamis 21 Agustus 2025</div>
+      <button class="close-btn" onclick="closeEnvelope(event)">Tutup Surat</button>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="hbd.mp3.m4a" loop></audio>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const envelope = document.querySelector('.envelope');
+    const secretBtn = document.querySelector('.secret-btn');
+    const secretMsg = document.getElementById('secret-message');
+
+    function toggleEnvelope(el) {
+      el.classList.toggle('open');
+      if (el.classList.contains('open')) {
+        bgMusic.volume = 0.5;
+        bgMusic.play();
+        launchConfetti();
+      } else {
+        closeEnvelope();
+      }
+    }
+
+    function closeEnvelope(event) {
+      if (event) event.stopPropagation();
+      envelope.classList.remove('open');
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+      secretMsg.style.display = 'none';
+      secretBtn.style.display = 'block';
+      secretBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function showSecret(event) {
+      event.stopPropagation();
+      secretMsg.style.display = 'block';
+      secretBtn.style.display = 'none';
+      secretBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        }, i * 300);
+      }
+    }
+  </script>
+</body>
+</html>
